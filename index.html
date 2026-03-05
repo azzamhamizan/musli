@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="description" content="Muslim Daily - Toolkit islami harian: jadwal sholat, arah kiblat, tasbih digital, dzikir harian, dan kalender Islam." />
+  <meta name="theme-color" content="#1E7F4B" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Muslim Daily" />
+
+  <title>Muslim Daily - Toolkit Islami</title>
+
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- Splash Screen -->
+  <div id="splash-screen" class="splash">
+    <div class="splash-content">
+      <div class="splash-icon">☪</div>
+      <h1 class="splash-title">Muslim Daily</h1>
+      <p class="splash-sub">بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ</p>
+      <div class="splash-loader">
+        <div class="loader-bar"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main App -->
+  <div id="app" class="app hidden">
+
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <span class="topbar-logo">☪</span>
+        <span class="topbar-title">Muslim Daily</span>
+      </div>
+      <div class="topbar-right">
+        <button id="dark-mode-toggle" class="icon-btn" aria-label="Toggle dark mode">
+          <span class="icon-moon">🌙</span>
+        </button>
+        <button id="install-btn" class="icon-btn hidden" aria-label="Install app">
+          <span>⬇</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Pages Container -->
+    <main class="pages-container">
+
+      <!-- ==================== HOME PAGE ==================== -->
+      <section id="page-home" class="page active">
+        <div class="home-hero">
+          <div class="hero-greeting">
+            <p class="greeting-arabic">السَّلَامُ عَلَيْكُمْ</p>
+            <h2 class="greeting-text">Assalamu'alaikum</h2>
+            <p class="greeting-date" id="home-date">Loading...</p>
+          </div>
+          <div class="hero-next-prayer">
+            <div class="next-prayer-card">
+              <p class="next-label">Waktu Sholat Berikutnya</p>
+              <h3 class="next-prayer-name" id="next-prayer-name">—</h3>
+              <p class="next-prayer-time" id="next-prayer-time">--:--</p>
+              <div class="countdown-wrap">
+                <span class="countdown-label">Hitung Mundur</span>
+                <div class="countdown" id="home-countdown">--:--:--</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="home-quick-nav">
+          <button class="quick-nav-btn" data-page="sholat">
+            <span class="qnav-icon">🕌</span>
+            <span>Jadwal Sholat</span>
+          </button>
+          <button class="quick-nav-btn" data-page="kiblat">
+            <span class="qnav-icon">🧭</span>
+            <span>Arah Kiblat</span>
+          </button>
+          <button class="quick-nav-btn" data-page="tasbih">
+            <span class="qnav-icon">📿</span>
+            <span>Tasbih</span>
+          </button>
+          <button class="quick-nav-btn" data-page="dzikir">
+            <span class="qnav-icon">📖</span>
+            <span>Dzikir</span>
+          </button>
+          <button class="quick-nav-btn" data-page="kalender">
+            <span class="qnav-icon">📅</span>
+            <span>Kalender</span>
+          </button>
+          <button class="quick-nav-btn" data-page="hadis">
+            <span class="qnav-icon">💬</span>
+            <span>Hadis</span>
+          </button>
+        </div>
+
+        <!-- Daily Hadis on Home -->
+        <div class="home-hadis">
+          <div class="section-header">
+            <h3 class="section-title">Hadis Hari Ini</h3>
+            <button class="text-btn" data-page="hadis">Lihat Semua →</button>
+          </div>
+          <div class="hadis-card-mini" id="home-hadis-card">
+            <p class="hadis-text-mini" id="home-hadis-text">Loading...</p>
+            <p class="hadis-source-mini" id="home-hadis-source"></p>
+          </div>
+        </div>
+
+        <!-- Islamic Events -->
+        <div class="home-events">
+          <div class="section-header">
+            <h3 class="section-title">Event Islam Mendatang</h3>
+          </div>
+          <div id="home-events-list" class="events-list"></div>
+        </div>
+      </section>
+
+      <!-- ==================== SHOLAT PAGE ==================== -->
+      <section id="page-sholat" class="page">
+        <div class="page-header">
+          <h2 class="page-title">Jadwal Sholat</h2>
+          <p class="page-subtitle" id="sholat-location">📍 Mendeteksi lokasi...</p>
+        </div>
+
+        <div class="hijri-date-card" id="hijri-date-card">
+          <span class="hijri-label">Hari ini</span>
+          <span class="hijri-date" id="hijri-date">—</span>
+        </div>
+
+        <div id="loading-sholat" class="loading-state">
+          <div class="spinner"></div>
+          <p>Mengambil waktu sholat...</p>
+        </div>
+
+        <div id="error-sholat" class="error-state hidden">
+          <span class="error-icon">⚠️</span>
+          <p id="error-sholat-msg">Gagal mengambil data sholat</p>
+          <button id="retry-sholat" class="btn-primary">Coba Lagi</button>
+        </div>
+
+        <div id="sholat-list" class="sholat-list hidden"></div>
+
+        <div class="countdown-section hidden" id="sholat-countdown-section">
+          <div class="countdown-card">
+            <p class="countdown-card-label">Menuju <span id="sholat-next-name">—</span></p>
+            <div class="countdown-big" id="sholat-countdown">--:--:--</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== KIBLAT PAGE ==================== -->
+      <section id="page-kiblat" class="page">
+        <div class="page-header">
+          <h2 class="page-title">Arah Kiblat</h2>
+          <p class="page-subtitle">Kompas menuju Ka'bah</p>
+        </div>
+
+        <div id="kiblat-permission" class="permission-state">
+          <div class="permission-icon">🧭</div>
+          <p>Izinkan akses kompas dan lokasi untuk menentukan arah kiblat</p>
+          <button id="start-kiblat" class="btn-primary">Aktifkan Kompas</button>
+        </div>
+
+        <div id="kiblat-main" class="kiblat-main hidden">
+          <div class="compass-container">
+            <div class="compass-ring">
+              <div class="compass-face" id="compass-face">
+                <div class="compass-north">N</div>
+                <div class="compass-south">S</div>
+                <div class="compass-east">E</div>
+                <div class="compass-west">W</div>
+                <div class="compass-needle-wrap" id="compass-needle-wrap">
+                  <div class="compass-needle">
+                    <div class="needle-north"></div>
+                    <div class="needle-south"></div>
+                  </div>
+                </div>
+                <div class="kiblat-arrow-wrap" id="kiblat-arrow-wrap">
+                  <div class="kiblat-arrow">☪</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="kiblat-info">
+            <div class="kiblat-degree-card">
+              <span class="degree-label">Arah Kiblat</span>
+              <span class="degree-value" id="kiblat-degree">—°</span>
+            </div>
+            <div class="kiblat-degree-card">
+              <span class="degree-label">Kompas</span>
+              <span class="degree-value" id="compass-degree">—°</span>
+            </div>
+          </div>
+          <p class="kiblat-hint" id="kiblat-hint">Arahkan perangkat mendatar dan ikuti panah ☪ menuju kiblat</p>
+        </div>
+
+        <div id="kiblat-error" class="error-state hidden">
+          <span class="error-icon">⚠️</span>
+          <p id="kiblat-error-msg">Sensor kompas tidak tersedia di perangkat ini</p>
+          <button id="retry-kiblat" class="btn-primary">Coba Lagi</button>
+        </div>
+      </section>
+
+      <!-- ==================== TASBIH PAGE ==================== -->
+      <section id="page-tasbih" class="page">
+        <div class="page-header">
+          <h2 class="page-title">Tasbih Digital</h2>
+          <p class="page-subtitle">Dzikir dengan hitungan</p>
+        </div>
+
+        <div class="tasbih-container">
+          <div class="tasbih-selector">
+            <button class="dzikir-chip active" data-dzikir="subhanallah" data-max="33">سُبْحَانَ اللّهِ<br><small>33x</small></button>
+            <button class="dzikir-chip" data-dzikir="alhamdulillah" data-max="33">اَلْحَمْدُ لِلّهِ<br><small>33x</small></button>
+            <button class="dzikir-chip" data-dzikir="allahuakbar" data-max="34">اَللّهُ أَكْبَرُ<br><small>34x</small></button>
+            <button class="dzikir-chip" data-dzikir="custom" data-max="100">Custom<br><small>100x</small></button>
+          </div>
+
+          <div class="tasbih-display">
+            <div class="tasbih-ring">
+              <svg class="tasbih-progress-svg" viewBox="0 0 200 200">
+                <circle class="progress-bg" cx="100" cy="100" r="88" />
+                <circle class="progress-fill" id="tasbih-progress-circle" cx="100" cy="100" r="88" />
+              </svg>
+              <div class="tasbih-count-wrap">
+                <span class="tasbih-count" id="tasbih-count">0</span>
+                <span class="tasbih-target" id="tasbih-target">/ 33</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="tasbih-arabic" id="tasbih-arabic">سُبْحَانَ اللّهِ</div>
+          <div class="tasbih-translation" id="tasbih-translation">Maha Suci Allah</div>
+
+          <div class="tasbih-rounds">
+            <span>Putaran: <strong id="tasbih-rounds">0</strong></span>
+            <span>Total: <strong id="tasbih-total">0</strong></span>
+          </div>
+
+          <button class="tasbih-btn" id="tasbih-btn" aria-label="Tambah hitungan">
+            <span class="tasbih-btn-icon">📿</span>
+          </button>
+
+          <div class="tasbih-actions">
+            <button class="btn-secondary" id="tasbih-reset">Reset</button>
+            <button class="btn-secondary" id="tasbih-save">Simpan</button>
+          </div>
+
+          <div class="tasbih-history" id="tasbih-history"></div>
+        </div>
+      </section>
+
+      <!-- ==================== DZIKIR PAGE ==================== -->
+      <section id="page-dzikir" class="page">
+        <div class="page-header">
+          <h2 class="page-title">Dzikir Harian</h2>
+          <p class="page-subtitle">Pagi & Petang</p>
+        </div>
+
+        <div class="dzikir-tabs">
+          <button class="tab-btn active" data-tab="pagi">🌅 Pagi</button>
+          <button class="tab-btn" data-tab="petang">🌆 Petang</button>
+        </div>
+
+        <div class="dzikir-progress-bar">
+          <div class="dzikir-progress-fill" id="dzikir-progress-fill"></div>
+          <span class="dzikir-progress-text" id="dzikir-progress-text">0/0</span>
+        </div>
+
+        <div class="dzikir-actions-top">
+          <button class="btn-text" id="dzikir-reset-all">Reset Semua</button>
+        </div>
+
+        <div id="dzikir-list" class="dzikir-list"></div>
+      </section>
+
+      <!-- ==================== KALENDER PAGE ==================== -->
+      <section id="page-kalender" class="page">
+        <div class="page-header">
+          <h2 class="page-title">Kalender Islam</h2>
+          <p class="page-subtitle">Tanggal Hijriyah & Event</p>
+        </div>
+
+        <div class="kalender-today">
+          <div class="kalender-hijri-big">
+            <p class="kh-label">Hari ini dalam Hijriyah</p>
+            <h2 class="kh-date" id="kal-hijri-date">—</h2>
+            <p class="kh-month" id="kal-hijri-month">—</p>
+          </div>
+          <div class="kalender-masehi">
+            <p id="kal-masehi-date">—</p>
+          </div>
+        </div>
+
+        <div class="kalender-events">
+          <h3 class="section-title">Event Islam 2025</h3>
+          <div id="kal-events-list" class="kal-events-list"></div>
+        </div>
+      </section>
+
+      <!-- ==================== HADIS PAGE ==================== -->
+      <section id="page-hadis" class="page">
+        <div class="page-header">
+          <h2 class="page-title">Hadis Harian</h2>
+          <p class="page-subtitle">Hadis pilihan setiap hari</p>
+        </div>
+
+        <div class="hadis-featured" id="hadis-featured">
+          <div class="hadis-number" id="hadis-num">#1</div>
+          <p class="hadis-arabic" id="hadis-arabic"></p>
+          <p class="hadis-text" id="hadis-text">Loading...</p>
+          <div class="hadis-meta">
+            <span class="hadis-source" id="hadis-source-full">—</span>
+            <button class="bookmark-btn" id="hadis-bookmark" aria-label="Bookmark hadis">🔖</button>
+          </div>
+          <div class="hadis-nav">
+            <button class="btn-secondary" id="hadis-prev">← Sebelumnya</button>
+            <button class="btn-secondary" id="hadis-next">Berikutnya →</button>
+          </div>
+        </div>
+
+        <div class="hadis-bookmarks" id="hadis-bookmarks-section">
+          <h3 class="section-title">Hadis Tersimpan</h3>
+          <div id="hadis-bookmarks-list" class="hadis-bookmarks-list"></div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav">
+      <button class="nav-btn active" data-page="home">
+        <span class="nav-icon">🏠</span>
+        <span class="nav-label">Home</span>
+      </button>
+      <button class="nav-btn" data-page="sholat">
+        <span class="nav-icon">🕌</span>
+        <span class="nav-label">Sholat</span>
+      </button>
+      <button class="nav-btn" data-page="kiblat">
+        <span class="nav-icon">🧭</span>
+        <span class="nav-label">Kiblat</span>
+      </button>
+      <button class="nav-btn" data-page="tasbih">
+        <span class="nav-icon">📿</span>
+        <span class="nav-label">Tasbih</span>
+      </button>
+      <button class="nav-btn" data-page="dzikir">
+        <span class="nav-icon">📖</span>
+        <span class="nav-label">Dzikir</span>
+      </button>
+    </nav>
+
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
