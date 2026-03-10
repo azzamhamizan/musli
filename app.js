@@ -302,20 +302,21 @@ function toggleTheme(){
 // ============================================================
 // NAVIGATION
 // ============================================================
+// Pages dengan file HTML terpisah
+const EXTERNAL_PAGES = {
+  'quran':'quran.html','sholat':'sholat.html','tasbih':'tasbih.html',
+  'dzikir':'dzikir.html','doa':'doa.html','kiblat':'kiblat.html',
+  'asmaul':'asmaul.html','hadis':'hadis.html','kalender':'kalender.html'
+};
+
 function navigateTo(pageId){
+  if(EXTERNAL_PAGES[pageId]){ window.location.href=EXTERNAL_PAGES[pageId]; return; }
   if(state.currentPage===pageId) return;
   const cur=document.querySelector('.page.active');
   if(cur) cur.classList.remove('active');
   document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active', b.dataset.page===pageId));
   const target=$(`page-${pageId}`);
   if(target){ target.classList.add('active'); state.currentPage=pageId; }
-  if(pageId==='sholat' && !state.prayerTimes) fetchPrayerTimes();
-  if(pageId==='kiblat') initKiblat();
-  if(pageId==='dzikir') renderDzikir();
-  if(pageId==='kalender') renderKalender();
-  if(pageId==='hadis') renderHadis();
-  if(pageId==='doa') renderDoa();
-  if(pageId==='asmaul') renderAsmaul();
   if(pageId==='statistik') renderStatistik();
 }
 
@@ -591,14 +592,22 @@ async function fetchPrayerTimes(){
     if($('kal-hijri-date')) $('kal-hijri-date').textContent=kalHijriDate;
     if($('kal-hijri-month')) $('kal-hijri-month').textContent=kalHijriMonth;
     if($('home-hijri')) $('home-hijri').textContent=hijriStr;
+    // Save cache immediately with coordinates (before geocode, so cache always gets saved)
+    try{ localStorage.setItem(CACHE_KEY,JSON.stringify({date:today,timings:state.prayerTimes,hijri:true,hijriStr,kalHijriDate,kalHijriMonth,location:state.prayerLocation})); }catch{}
+
+    // Try to enrich location name (non-blocking, update cache if successful)
     try{
       const geoRes=await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${latitude}&longitude=${longitude}&localityLanguage=id`);
       const geoData=await geoRes.json();
-      state.prayerLocation=geoData.city||geoData.locality||geoData.countryName||state.prayerLocation;
+      const cityName=geoData.city||geoData.locality||geoData.countryName;
+      if(cityName){
+        state.prayerLocation=cityName;
+        // Update cache with better location name
+        try{ localStorage.setItem(CACHE_KEY,JSON.stringify({date:today,timings:state.prayerTimes,hijri:true,hijriStr,kalHijriDate,kalHijriMonth,location:state.prayerLocation})); }catch{}
+      }
     }catch{}
     if($('sholat-location')) $('sholat-location').textContent=`📍 ${state.prayerLocation}`;
     if($('home-location')) $('home-location').textContent=`📍 ${state.prayerLocation}`;
-    try{ localStorage.setItem(CACHE_KEY,JSON.stringify({date:today,timings:state.prayerTimes,hijri:true,hijriStr,kalHijriDate,kalHijriMonth,location:state.prayerLocation})); }catch{}
     renderPrayerTimes(); startCountdown();
     $('loading-sholat').classList.add('hidden');
     $('sholat-list').classList.remove('hidden');
@@ -1052,8 +1061,8 @@ function init(){
       initPengaturan();
       const dayIdx=getDayOfYear()%DATA.hadiths.length;
       state.currentHadisIndex=dayIdx;
-      // Auto-load prayer if already on sholat page
-      if(state.currentPage==='sholat') fetchPrayerTimes();
+      // Fetch prayer times on startup so home countdown works immediately
+      fetchPrayerTimes();
     },500);
   },1800);
 }
